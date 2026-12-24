@@ -1,0 +1,1845 @@
+{
+  "author": "kynectix",
+  "authorUrl": "https://github.com/kynectix",
+  "cloudEndpoint": "https://authoring-api.thriix.com/mcp/",
+  "description": "Connect your AI assistant to Thriix: browse the link building catalogue, estimate prices and follow your SEO tasks, carts and websites.",
+  "homepage": "https://thriix.com/notre-api",
+  "identifier": "thriix",
+  "name": "Thriix",
+  "prompts": [],
+  "resources": [],
+  "tools": [
+    {
+      "name": "list_my_sites",
+      "title": "List my websites",
+      "description": "List my websites. The websites you own, in pages of 100 at most: follow `data.pagination.next` while `data.pagination.has_next` is true. `sites_count` counts all your websites, not the page's. `user_id` is optional and defaults to your account.\n\nRequired scope: `sites:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "description": "Your account identifier, optional."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Websites per page: 100 by default and at most."
+          },
+          "search": {
+            "type": "string",
+            "description": "Searches the website name or address, case-insensitive. `pagination.count` then counts the matching websites."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_catalogue",
+      "title": "Browse the catalogue",
+      "description": "Browse the catalogue. The publisher websites open to orders, filtered and paginated. `advertiser` is required: it is your website, the one you order for; it is left out of the results. Prices are the ones you pay (`price_advertiser`). This response has no `success` envelope: it is the page itself, with `total_all`, the size of the unfiltered catalogue.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "advertiser": {
+            "type": "string",
+            "description": "Identifier of your website, the one you order for."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          },
+          "search": {
+            "type": "string",
+            "description": "Searches the name, the address and the domain."
+          },
+          "ordering": {
+            "type": "string",
+            "description": "Sort: created_at, name, media_type, tf, cf, dr, da, traffic_gs or price; prefix `-` for descending order. Any other value answers 400."
+          },
+          "topic_in": {
+            "type": "string",
+            "description": "Topics, identifiers separated by commas."
+          },
+          "media_type": {
+            "type": "string",
+            "description": "Media type of the website."
+          },
+          "price_gte": {
+            "type": "number",
+            "description": "Minimum price."
+          },
+          "price_lte": {
+            "type": "number",
+            "description": "Maximum price."
+          },
+          "dr_gte": {
+            "type": "integer",
+            "description": "Minimum Domain Rating."
+          },
+          "traffic_gs_gte": {
+            "type": "integer",
+            "description": "Minimum monthly traffic."
+          },
+          "exclude_own_sites": {
+            "type": "boolean",
+            "description": "Removes your own websites and your team's."
+          },
+          "favorites_only": {
+            "type": "boolean",
+            "description": "Only your favourites."
+          },
+          "exclude_linked": {
+            "type": "boolean",
+            "description": "Removes the websites where `advertiser` already has a link: your published or in-progress orders for that website and the links you imported for it. On by default; `false` to see them anyway."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "advertiser"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_catalogue_site",
+      "title": "One catalogue website",
+      "description": "One catalogue website. Everything to know before ordering: the publisher's rules, offers and prices, metrics.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "TT + YY + RRRRRRRR (e.g. us1p7k3m9x2q)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_site_traffic_history",
+      "title": "Traffic history of a website",
+      "description": "Traffic history of a website. Clicks and impressions month by month, over twelve months by default.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string"
+          },
+          "start_date": {
+            "type": "string",
+            "description": "Start, YYYY-MM-DD."
+          },
+          "end_date": {
+            "type": "string",
+            "description": "End, YYYY-MM-DD (today by default)."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "site_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_price",
+      "title": "Estimate an order's price",
+      "description": "Estimate an order's price. The total price of a link on a catalogue website, options included, without creating anything. The price breakdown (publisher share, writing cost) is not part of the response.\n\nRequired scope: `pricing:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "publisher_site_id": {
+            "type": "string"
+          },
+          "offer_type": {
+            "type": "string"
+          },
+          "target_word_count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "publisher_site_id",
+          "offer_type"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_tasks",
+      "title": "List my tasks",
+      "description": "List my tasks. Your tasks and your team's, newest first. Pagination in `data.pagination`. On a netlinking order received on one of your publisher sites, `publisher_gain` replaces `price`: it is described under the task detail.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          },
+          "status": {
+            "type": "string",
+            "description": "One state: DRAFT, PENDING, CONFIRMED, WRITING, PROOFREADING, DELIVERED, PUBLISHED, COMPLETED…"
+          },
+          "status_in": {
+            "type": "string",
+            "description": "Several states: repeat the parameter."
+          },
+          "service_type": {
+            "type": "string",
+            "enum": [
+              "writing",
+              "semantic_optimization",
+              "proofreading",
+              "netlinking",
+              "plagiarism_detection",
+              "image_optimization",
+              "video_script",
+              "video_full",
+              "site_creation"
+            ],
+            "description": "Kind of service."
+          },
+          "project": {
+            "type": "string",
+            "description": "Project identifier."
+          },
+          "search": {
+            "type": "string",
+            "description": "Searches the identifier, the title and the description."
+          },
+          "created_at_gte": {
+            "type": "string",
+            "description": "Created since (ISO 8601 date)."
+          },
+          "created_at_lte": {
+            "type": "string",
+            "description": "Created until (ISO 8601 date)."
+          },
+          "updated_at_gte": {
+            "type": "string",
+            "description": "Changed since (ISO 8601 date)."
+          },
+          "publisher_tasks": {
+            "type": "boolean",
+            "description": "`true`: only the netlinking orders received on your publisher sites. Without it, the list does not show them."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_task",
+      "title": "One task",
+      "description": "One task. The whole task: brief, delivered contents, history, analyses. No `success` envelope. On a netlinking order received on one of your publisher sites, `publisher_gain` replaces `price`: `amount` is your earnings in euros, and `status` is `expected` (planned amount, credited once your publication is validated; `amount` is `null` as long as no price is known) or `credited` (amount already credited to your publisher balance). The advertiser does not receive this field.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "TT + YY + RRRRRRRR (e.g. us1p7k3m9x2q)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_carts",
+      "title": "List my carts",
+      "description": "List my carts. Your order carts, newest first. An order is a netlinking task held in a cart.\n\nRequired scope: `orders:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "open",
+              "submitted",
+              "validated",
+              "cancelled"
+            ],
+            "description": "Filter by state."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_cart",
+      "title": "One cart",
+      "description": "One cart. The cart, its sub-carts and the state of its tasks.\n\nRequired scope: `orders:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_site_topics",
+      "title": "Website topics",
+      "description": "Website topics. The topics a website can have, to give in `topic_ids` (and `main_topic`) when adding or editing a website. The name follows the requested language. Whole list, no pagination.\n\nAny valid key, whatever its scopes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_site",
+      "title": "One website",
+      "description": "One website. The website, its publisher rules, its verification and its offers (with your publisher price). Secrets (passwords, tokens) never come back. No `success` envelope.\n\nRequired scope: `sites:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "TT + YY + RRRRRRRR (e.g. us1p7k3m9x2q)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_site_verification",
+      "title": "State of the proof of ownership",
+      "description": "State of the proof of ownership. Where the proof of ownership stands, and the three ways to give it (DNS, meta tag, file) with your values.\n\nRequired scope: `sites:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "TT + YY + RRRRRRRR (e.g. us1p7k3m9x2q)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_offer_types",
+      "title": "Available offer types",
+      "description": "Available offer types. The offer types a website can sell. Only those where `is_active` is true can be added to a website. No `success` envelope.\n\nRequired scope: `sites:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_site_offers",
+      "title": "Offers of one of my websites",
+      "description": "Offers of one of my websites. The offer types you sell on this website and your publisher price. No `success` envelope.\n\nRequired scope: `sites:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site_pk": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "site_pk"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_site_claims",
+      "title": "My website claims",
+      "description": "My website claims. Your website claims, with their state. No `success` envelope.\n\nRequired scope: `sites:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_task_status_history",
+      "title": "Status history of my tasks",
+      "description": "Status history of my tasks. The status changes of all your tasks, newest first. No filter by task: a task's history is in its detail (`status_history`). No `success` envelope.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_prices",
+      "title": "Estimate the price of several orders",
+      "description": "Estimate the price of several orders. Up to 100 estimates in one call. A failing line comes back with its `error` field, without failing the others.\n\nRequired scope: `pricing:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "publisher_site_id": {
+                  "type": "string"
+                },
+                "offer_type": {
+                  "type": "string"
+                },
+                "target_word_count": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "tasks"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_wallet_balance",
+      "title": "My balance",
+      "description": "My balance. The balance of the wallet your orders spend (your team's), and the available balance: the balance minus pending orders already committed. `visible` is false for a team member without rights on the wallet: the amounts are then `null`.\n\nRequired scope: `wallet:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_favorites",
+      "title": "My favourite websites",
+      "description": "My favourite websites. The catalogue websites you marked as favourites, with their metrics. A website that left the catalogue no longer shows.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_blacklist",
+      "title": "My blacklist",
+      "description": "My blacklist. The catalogue websites you ruled out: they are no longer suggested to you. No `success` envelope.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Items per page: 10 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_writing_options",
+      "title": "Writing order values",
+      "description": "Writing order values. The content types (`content_type`) and writing styles (`writer_style`) a writing order expects, with their name in the requested language.\n\nAny valid key, whatever its scopes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "estimate_writing_price",
+      "title": "Estimate the price of a writing order",
+      "description": "Estimate the price of a writing order. What the order would cost, from your price list, without ordering anything. Same body as `POST /tasks/task-creation/`.\n\nRequired scope: `pricing:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_type": {
+            "type": "string"
+          },
+          "target_word_count": {
+            "type": "integer"
+          },
+          "semantic_optimization": {
+            "type": "boolean"
+          },
+          "delivery_priority": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "service_type"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_task_guide",
+      "title": "A task's semantic guide",
+      "description": "A task's semantic guide. The task's most recent guide (`task`), or `null`. While `is_ready` is false the analysis is running: read it again later.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Task id."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_local_publisher_datalab",
+      "title": "A local job's datalab state",
+      "description": "A local job's datalab state. The state (`status`) of a job opened by start_local_publisher. While `datalab_finished` is false, the datalab is looking for statistics and studies: read again in about thirty seconds. Once done, the answer carries its results (`stats_search_*`, `studies_search_*`), those the container would read: use them in the article, with their sources, then submit the text with submit_local_publisher_result.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_local_publisher_playbook",
+      "title": "The publisher's prompt chain for a local job",
+      "description": "The publisher's prompt chain for a local job. For platform administrators: the steps the Publisher container runs for this job, in its order, so that you run them the same way. Each `prompt` step gives its system prompt and its main prompt, rendered with the job's parameters; data the publisher fetches itself or that comes out of an earlier step appears there as a `[[À FOURNIR : …]]` marker, and `to_provide` says what to bring (pages read with your web tool, search results, a step's output). A `gather` step has no prompt: it only says what to collect. `output` gives the expected shape of the answer. The generation prompt follows the page type (`content_type`) and the language. `prompt_error` says a prompt could not be rendered. Then submit the text with submit_local_publisher_result.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_publisher_status",
+      "title": "A Publisher generation's state",
+      "description": "A Publisher generation's state. A job's state, and its text once `completed` (`generated_title`, `generated_content`). `status` follows the chain: `launched`, `scraping`, `analyzing`, `generating`, `reviewing`, then `completed` or `failed`; with the datalab, `pending_datalab`, `datalab_running` and `datalab_completed` come first. A generation running longer than 25 minutes (2 hours for a job written by an assistant) becomes `failed`.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_publisher_analyses",
+      "title": "A task's Publisher generations",
+      "description": "A task's Publisher generations. All of a task's generations, most recent first, with their state and their text.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "preview_publisher_retry",
+      "title": "What a retry would resume",
+      "description": "What a retry would resume. Before retry_publisher: the step where the job failed, the steps done and those left, and whether datalab data is kept. Nothing is started.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_semantic_guides",
+      "title": "My semantic guides",
+      "description": "My semantic guides. The guides of your account (and team), newest first, without their content: read one guide by its `id`. `task` keeps only the guides of one task.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "A task id."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "Guides per page: 20 by default, 100 at most."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_guide",
+      "title": "A semantic guide",
+      "description": "A semantic guide. The guide, read again from the engine: its state and content (`guide`: expressions to use, entities, structure, questions), plus the expressions added by hand (`custom_terms`).\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_guide_status",
+      "title": "Where an analysis stands",
+      "description": "Where an analysis stands. The progress of an analysis of the current engine: `status` (`running`, `completed`, `failed`), `is_ready`, and the guide once produced. Call it about every 15 seconds while `status` is `running`.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_task_semantic_guides",
+      "title": "A task's guides",
+      "description": "A task's guides. All the guides linked to a task, from the newest (the active guide) to the oldest, without their content.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "score_semantic_text",
+      "title": "Score a text",
+      "description": "Score a text. Scores an HTML text against the guide: `composite` (out of 100), `structure_score`, `semantic_score`, and the detail per factor (`details`). Nothing is charged.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string",
+            "description": "The text to score, as HTML."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id",
+          "html"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_term_usage",
+      "title": "Term usage among competitors",
+      "description": "Term usage among competitors. For each term, on how many competing pages it is used (`pages`) and how many times (`occurrences`). `null` when it cannot be known (`corpus_available` false). 50 terms at most.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The terms to count."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id",
+          "terms"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_advised_ranges",
+      "title": "Advised ranges",
+      "description": "Advised ranges. For each expression of the guide, the advised number of uses, from `from` to `to`, with `median` as a marker.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_intent",
+      "title": "Read a guide's search intent",
+      "description": "Read a guide's search intent. The search intent behind the keyword. Returns `is_ready` and `result`, the content as the engine produced it. While `is_ready` is false the generation is running: read it again later. For a guide made before the current engine; a recent guide may answer 502.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_outline",
+      "title": "Read a guide's outline",
+      "description": "Read a guide's outline. A heading outline for the text. Returns `is_ready` and `result`, the content as the engine produced it. While `is_ready` is false the generation is running: read it again later. For a guide made before the current engine; a recent guide may answer 502.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_meta",
+      "title": "Read a guide's meta tags",
+      "description": "Read a guide's meta tags. A meta title and description. Returns `is_ready` and `result`, the content as the engine produced it. While `is_ready` is false the generation is running: read it again later. For a guide made before the current engine; a recent guide may answer 502.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_semantic_internal_links",
+      "title": "Read a guide's internal links",
+      "description": "Read a guide's internal links. Internal links to place in the text. Returns `is_ready` and `result`, the content as the engine produced it. While `is_ready` is false the generation is running: read it again later. For a guide made before the current engine; a recent guide may answer 502.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "guide_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "guide_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_webhook_event_types",
+      "title": "List the events",
+      "description": "List the events. The events an endpoint can subscribe to.\n\nRequired scope: `webhooks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_webhooks",
+      "title": "List webhook endpoints",
+      "description": "List webhook endpoints. Your receiving endpoints. The secret never appears here.\n\nRequired scope: `webhooks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_webhook",
+      "title": "Read a webhook endpoint",
+      "description": "Read a webhook endpoint. Required scope: `webhooks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "TT + YY + RRRRRRRR (e.g. us1p7k3m9x2q)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_webhook_messages",
+      "title": "Delivery log",
+      "description": "Delivery log. The deliveries of this endpoint, newest first, with the exact body sent and every attempt. Filters `status` (`pending`, `delivered`, `failed`) and `event_type`.\n\nRequired scope: `webhooks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "TT + YY + RRRRRRRR (e.g. us1p7k3m9x2q)"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_builder_sites",
+      "title": "My Site Builder websites",
+      "description": "My Site Builder websites. The Site Builder websites you are a member of, with your role (`relation`) and their state. The body is the Site Builder's, with no `success` envelope.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_builder_site",
+      "title": "A Site Builder website and its pages",
+      "description": "A Site Builder website and its pages. A website's summary: its languages, its working theme (`siteTheme`, null while the website has never been opened in the Site Builder) and its `siteThemeVersion` token, and its pages, each with its id (`id`), its address, its parent page and its state. The id is used to read or write a page; the theme token, to set the theme with `POST /site-builder/sites/{slug}/theme/`. `parts` lists the shared parts, `header` (which carries the menu) and `footer`, with their state: `exists` (the part has a document), `shownOnSite` (the public sees it).\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code of the site (`fr`, `en`...). Absent: the main language."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "slug"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_builder_page",
+      "title": "Read a page draft",
+      "description": "Read a page draft. A page draft: its full document (`data`) and its `version` token, to send back unchanged to save it. Start from this `data` to write a page.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page_id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code of the site (`fr`, `en`...). Absent: the main language."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "page_id",
+          "slug"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_builder_page_view",
+      "title": "See a draft page",
+      "description": "See a draft page. Renders the saved draft of a page as images, to check how it looks after writing it. The capture happens in the Site Builder editor tab the user has open, on this website, signed in with the same account as the key: without that tab, the answer is 409 `no_editor_open` at once; ask the user to open it, then call again. The editor renders the page on the side, without touching what the user is editing. The answer comes within 45 seconds. `views` gives one view per screen (`desktop`, 1280 px wide; `mobile`, 390 px), each cut into tiles at most 1400 px tall, 8 at most per screen (`truncated`: the page is longer). Each tile carries its image in base64 (`data`, WebP or PNG); through the MCP server, each tile arrives as an image. `measures` gives what the editor measured per screen: horizontal scrolling, overflowing texts, broken images. Nothing is changed or published.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string",
+            "description": "The page's id (`pg_12`) or its address (`/about`)."
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code of the site. Absent: the main language."
+          },
+          "screens": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "desktop",
+                "mobile"
+              ]
+            },
+            "description": "The screens wanted, `desktop` and `mobile`. Absent: both."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "page"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_builder_site_part",
+      "title": "Read the website header or footer",
+      "description": "Read the website header or footer. The website header or footer, shared by its pages: its state (`exists`, `published`, `shownOnSite`), its working document (`data`, empty when the part does not exist yet) and its `version` token, to send back unchanged to save it. `part` is `header` (the header, whose links carry the navigation menu) or `footer`; the part targeted is the one the website shows, otherwise its default variant, `principal`.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language code of the site (`fr`, `en`...). Absent: the main language."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "part",
+          "slug"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_builder_media",
+      "title": "A website's media library",
+      "description": "A website's media library. A page of the images in the website's media library (photos, SVG, GIF), 24 per page. `query` searches the file name and the alt text; `page` starts at 1. Each entry carries `imageRef`, the reference to paste AS IS into an image setting of a block (for example `image` of a hero): it is the shape the Site Builder stores when this image is picked in the editor (`src` is its public address on the website, never an external address). `imageRef` is null when the image cannot be used in a block (unknown size or public name). `credit`: the author, license and source page of an image that came from a free stock library, null otherwise. Nothing is written.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "description": "Text searched in the file name and the alt text (100 characters at most)."
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number, from 1."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "slug"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_builder_guide",
+      "title": "The Site Builder guide",
+      "description": "The Site Builder guide. The guide overview: the shape of a page document (`document`, `root`), composition rules (`rules`), recipes by trade (`tradeRecipes`), the theme values (`theme`) and the block categories, with their number of blocks. Read it once per conversation, before writing a page (about 56 KB). The page recipes (`recipes`) and page templates (`pageTemplates`) are not in it: they come with the shared fields, from `GET /site-builder/guide/blocks/details/` with `shared=true`. Then pick blocks in `GET /site-builder/guide/blocks/` by category, and ask for the sheets of the chosen blocks only with `GET /site-builder/guide/blocks/details/`. The website theme (colors, fonts) is set as a draft with `POST /site-builder/sites/{slug}/theme/`, only when the user asks for it: `theme` gives its art directions, font pairings and the shape of the proposal.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_builder_blocks",
+      "title": "The Site Builder blocks",
+      "description": "The Site Builder blocks. The block index. Without a filter, the short list of all blocks (`type`, `label`, `category`, `kind`, about 23 KB); with `category`, `kind` or `data`, the full entries matching all of them. Pick blocks by category. An unknown filter value returns 400 `invalid_payload` with the faulty filter (`data.errors`) and its allowed values (`data.allowed`).\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "description": "A guide category (`categories`)."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The block kind: `block`, `row` or `section`."
+          },
+          "data": {
+            "type": "string",
+            "description": "A piece of data the block shows."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_builder_blocks",
+      "title": "The sheets of chosen blocks",
+      "description": "The sheets of chosen blocks. The full sheets of the blocks `types` (12 at most per call, comma-separated): their settings, allowed values and defaults. Ask for them before writing a block's settings, 4 to 6 at a time: twelve sheets weigh from 22 KB to 185 KB. A default marked `example` must be replaced or emptied; a prop carrying `set` must receive that value. The fields shared by all blocks (`design`, `animation`, `gridCell`, `layerName`) are not in the sheets: ask for them ONCE per conversation, alone, with `shared=true` and no `types` (about 94 KB, with the page recipes `recipes` and page templates `pageTemplates`), then ask for sheets without `shared`. `shared=true` with `types` adds them to the sheets, as before.\n\nRequired scope: `builder:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "string",
+            "description": "The block types, comma-separated (12 at most per call)."
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "The fields shared by all blocks, once per conversation: alone without `types`, added to the sheets with `types`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_text_analysis",
+      "title": "Result of a detection or a rephrasing",
+      "description": "Result of a detection or a rephrasing. While `status` is `running`, read it again later. `detections.results` holds the findings in the text, each with its position and nature; `prompts` holds, per analysis, its state and its results (`envelopes`), including the rephrasing proposals under `rewrite_text`; `natures` counts the findings per nature.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_plagiarism_status",
+      "title": "State of a plagiarism check",
+      "description": "State of a plagiarism check. The progress of the check, then its full report (`complete_report`) once it is done.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_plagiarism_report",
+      "title": "Plagiarism checks of a task",
+      "description": "Plagiarism checks of a task. All the checks of a task, whatever their state, newest first.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_datalab_jobs",
+      "title": "The searches of a task",
+      "description": "The searches of a task. The statistics and studies searches of task `task`, newest first, with their results once done.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Task id."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_datalab_status",
+      "title": "State and results of a search",
+      "description": "State and results of a search. While `status` is `pending` or `running`, read it again later. Once `completed`, `results` holds the statistics (`statistic`, `source`, `context`) and the studies (`title`, `authors`, `year`, `summary`, `key_findings`) found; `failed`: start a new search.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_catalogue_default_filters",
+      "title": "Default catalogue filters",
+      "description": "Default catalogue filters. The quality criteria the catalogue applies by default, and the list parameters that reproduce them (`query`). The catalogue search already applies them: `default_quality=0` removes them, then `query` sets them back one by one to keep some. `active` is false when no criterion is set. A metric your account cannot see is left out.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_linked_domains",
+      "title": "Domains already linking to my website",
+      "description": "Domains already linking to my website. The domains where your advertiser website already has a link, sorted: those from your published orders (`order`) and those you imported (`import`). The catalogue's `exclude_linked` parameter rules these domains out.\n\nRequired scope: `catalogue:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "site_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_campaign_reports",
+      "title": "My campaign reports",
+      "description": "My campaign reports. The monthly reports already produced, newest first. `site` keeps those of one website; a report without a website covers the whole account. Personal key only: a report covers the whole account.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "site": {
+            "type": "string",
+            "description": "Id of one of your websites."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "download_campaign_report",
+      "title": "Download a campaign report",
+      "description": "Download a campaign report. A new signed download link to the PDF (`url`), valid for `expires_in` seconds. Nothing is changed. Personal key only.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "report_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_campaign_report_settings",
+      "title": "Campaign report settings",
+      "description": "Campaign report settings. The monthly email and the white label: your brand name, your colours, the reply-to address and the link to your logo (`logo_url`, uploaded from the hub). Personal key only.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_article",
+      "title": "Read a task's article",
+      "description": "Read a task's article. The task's article as the editor saves it: its HTML content (the accepted version, without pending suggestions), its version (`version`) and its metadata. Keep `version`: writing asks for it again (`base_version`) so that nothing changed in the meantime gets overwritten.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "export_article_html",
+      "title": "Export the article as HTML",
+      "description": "Export the article as HTML. The article as cleaned HTML, ready to publish, or with `styled=true` as styled HTML (inline styles, those of the editor's preview). Nothing is changed.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "styled": {
+            "type": "boolean",
+            "description": "`true`: the styled HTML. Absent or `false`: the cleaned HTML."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_brief",
+      "title": "Read a task's brief",
+      "description": "Read a task's brief. The task's brief, what you need to know to write the article: topic, audience, tone, keyword, links, outline (`content_outline`), instructions and what to avoid (`fields`). `writable_fields` lists the fields that `PATCH` accepts.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_brief_versions",
+      "title": "List the brief's versions",
+      "description": "List the brief's versions. The brief's versions, newest first (100 at most): each save of the brief creates one. `by_you`: the version comes from your account.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_brief_version",
+      "title": "Read a version of the brief",
+      "description": "Read a version of the brief. A version of the brief, with the fields it had then (`fields`).\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "version_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "version_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "compare_brief_versions",
+      "title": "Compare two versions of the brief",
+      "description": "Compare two versions of the brief. Two versions of the brief side by side, and the list of fields that differ (`changed_fields`).\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "version_a": {
+            "type": "string",
+            "description": "Id of the first version."
+          },
+          "version_b": {
+            "type": "string",
+            "description": "Id of the second version."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "version_a",
+          "version_b"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_fact_research",
+      "title": "Read the fact research",
+      "description": "Read the fact research. The task's latest fact research (`research`, null if there is none: `status` is `running`, `done` or `failed`), whether you can launch one (`can_launch`), the suggested depth, and the facts found (`facts`), each with its review state. Call again while `status` is `running`.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_article_outline",
+      "title": "Read an outline generation",
+      "description": "Read an outline generation. The state of an outline generation of this task: `pending` (with the current step) or `done` with the outline (`outline`). Call again while `status` is `pending`.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id",
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_editorial_analysis",
+      "title": "Read an editorial analysis",
+      "description": "Read an editorial analysis. The state of an analysis of this task (`running` or `done`) and what it found, per engine (`scripts`, `seo`, `brief`) and per AI analysis (`prompts`), each with its state and its detections. Call again while `status` is `running`.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "job_id",
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "magazine_list_categories",
+      "title": "List the magazine categories",
+      "description": "List the magazine categories. The categories of the magazine hub: their `id` is used to publish, schedule or republish.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "magazine_list_authors",
+      "title": "List the magazine authors",
+      "description": "List the magazine authors. The website's authors, not archived: their `id` is used to assign an author.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "magazine_get_article",
+      "title": "Read the published article of a task",
+      "description": "Read the published article of a task. The state of the article on the magazine: address, status, dates (publication, update, scheduled go-live, expiry), authors and category. Without the body.\n\nRequired scope: `tasks:read`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "task_id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.0.0-20261222",
+  "category": "business"
+}
