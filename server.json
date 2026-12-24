@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kynectix/thriix",
+  "title": "Thriix: link building catalogue, SEO tasks and websites",
+  "description": "Browse the Thriix link building catalogue, estimate prices, follow SEO tasks, carts and websites.",
+  "version": "1.0.0",
+  "websiteUrl": "https://thriix.com/notre-api",
+  "repository": { "url": "https://github.com/kynectix/thriix-mcp", "source": "github" },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://authoring-api.thriix.com/mcp/",
+      "headers": [
+        {
+          "name": "X-API-Key",
+          "description": "Your Thriix API key, created on hub.thriix.com under Settings > Developers > API keys",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
